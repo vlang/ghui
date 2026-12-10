@@ -1,6 +1,6 @@
 module main
 
-import ui2
+import ui
 
 fn test_review_badge_renders_nested_subscript_and_a_bold_title() {
 	blocks := body_blocks('<sub><sub>![P2 Badge](https://img.shields.io/badge/P2-yellow)</sub></sub> **Invalidate cached links for native artifacts**\n\nFor cached builds using `#flag foo.o`, `.a`, or `.so`, include artifact contents in the key.')
@@ -57,11 +57,11 @@ fn test_images_keep_alt_text_and_enclosing_link_destinations() {
 
 fn test_inline_image_dimensions_are_reserved_when_text_wraps() {
 	style := body_style(.paragraph, 0)
-	image := ui2.TextRun{ text: '\uFFFC', style: style, image_path: 'badge.svg', image_width: 52, image_height: 20 }
+	image := ui.TextRun{ text: '\uFFFC', style: style, image_path: 'badge.svg', image_width: 52, image_height: 20 }
 	assert body_runs_height([image], 100, style, false) == 36
 	assert body_runs_height([image, image], 100, style, false) == 60
-	large := ui2.TextRun{ ...image, image_width: 100, image_height: 240 }
-	assert body_runs_height([large, ui2.TextRun{ text: 'caption', style: style }], 100, style, false) == 273
+	large := ui.TextRun{ ...image, image_width: 100, image_height: 240 }
+	assert body_runs_height([large, ui.TextRun{ text: 'caption', style: style }], 100, style, false) == 273
 }
 
 fn test_discussion_markdown_renders_the_autofree_report() {
@@ -165,7 +165,7 @@ fn test_gfm_tables_have_styled_aligned_selectable_cells() {
 	assert rows[1][1].text == 'done' && rows[1][1].runs[0].style.font_family == 'Courier New'
 	for width in [240.0, 740.0, 1014.0] {
 		table := render_body_block('table', blocks[0], width, 0)
-		ui2.validate_element_tree(table) or { panic(err) }
+		ui.validate_element_tree(table) or { panic(err) }
 		assert table.children.len == 6
 		for cell in table.children {
 			assert cell.children[0].readonly && cell.children[0].disable_scroll
@@ -184,8 +184,8 @@ fn test_description_and_comments_use_selectable_rich_text() {
 		comments: [IssueComment{ id: 'reply', body: '*Comment* and ~~old~~; fixed by #29407' }]
 	}
 	for width in [320.0, 800.0, 1440.0] {
-		layout := detail_layout(&app, ui2.rect(0, 0, width, 860))
-		ui2.validate_element_tree(layout.content) or { panic(err) }
+		layout := detail_layout(&app, ui.rect(0, 0, width, 860))
+		ui.validate_element_tree(layout.content) or { panic(err) }
 		for card in layout.content.children.filter(it.id in ['description', 'comment_reply']) {
 			area := card.children[1].children[0]
 			assert area.kind == .text_area && area.readonly && area.disable_scroll

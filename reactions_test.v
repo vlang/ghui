@@ -1,7 +1,7 @@
 module main
 
 import json2
-import ui2
+import ui
 
 const reaction_detail_response = r'{"data":{"repository":{"issue":{
   "number":42,"title":"Reactions","body":"Description","state":"OPEN",
@@ -115,7 +115,7 @@ fn test_reaction_counts_wrap_inside_description_and_comment_cards() {
 		}
 	}
 	for width in [240.0, 800.0, 1440.0] {
-		layout := detail_layout(&app, ui2.rect(0, 0, width, 860))
+		layout := detail_layout(&app, ui.rect(0, 0, width, 860))
 		for id in ['description', 'comment_reply'] {
 			card := layout.content.children.filter(it.id == id)[0]
 			row := card.children.filter(it.id == '${id}_reactions')[0]
@@ -135,7 +135,7 @@ fn test_reaction_counts_wrap_inside_description_and_comment_cards() {
 				assert row.frame.height > 26
 			}
 		}
-		ui2.validate_element_tree(layout.content) or { panic(err) }
+		ui.validate_element_tree(layout.content) or { panic(err) }
 	}
 	empty := discussion_card('empty', 'alice', 'opened', 'Description', []ReactionGroup{}, Repository{}, 400, 0)
 	assert !empty.children.any(it.id == 'empty_reactions')

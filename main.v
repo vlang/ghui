@@ -2,7 +2,7 @@ module main
 
 import clipboard
 import os
-import ui2
+import ui
 
 fn usage() string {
 	return 'Usage: ./ghgui OWNER/REPO|GITHUB_URL [--prs] [--check]\n\n  ./ghgui vlang/v                Open issues and pull requests\n  ./ghgui vlang/v --prs          Start with pull requests\n  ./ghgui https://github.com/vlang/v/pull/42\n  ./ghgui vlang/v --check        Fetch one page and print a summary\n\nRequires GitHub CLI (gh). Authenticate with gh auth login.'
@@ -49,25 +49,25 @@ fn main() {
 		app.storage_error = 'Could not load saved ChatGPT reviews: ${err}'
 		map[string]ChatgptReview{}
 	}
-	ui2.on_key(handle_key)
-	ui2.on_key_event(handle_open_pr_key)
+	ui.on_key(handle_key)
+	ui.on_key_event(handle_open_pr_key)
 	install_app_menu()
 	$if macos { install_macos_url_handler() }
 	app.startup_url = if destination.number > 0 { os.args[1] } else { '' }
-	ui2.run_window('GitHub · ${repo}', 1440, 860, build, handle_event)
+	ui.run_window('GitHub · ${repo}', 1440, 860, build, handle_event)
 }
 
 fn install_app_menu() {
-	ui2.set_menu_bar([
-		ui2.Menu{
+	ui.set_menu_bar([
+		ui.Menu{
 			title: 'File'
-			items: [ui2.menu_item_with_shortcut('show_open_pr', 'Open pull request…', 'cmd+g')]
+			items: [ui.menu_item_with_shortcut('show_open_pr', 'Open pull request…', 'cmd+g')]
 		},
 	])
 }
 
 fn wake_ui() {
-	ui2.request_refresh()
+	ui.request_refresh()
 }
 
 fn start_fetch(append_page bool) {
@@ -89,9 +89,9 @@ fn start_detail_fetch(append_page bool) {
 fn open_issue_in_gui(number int) {
 	if number <= 0 { return }
 	mut app := unsafe { app_state }
-	if app.active_issue == 0 { app.list_scroll = ui2.scroll_offset(app.list_scroll_id()) }
+	if app.active_issue == 0 { app.list_scroll = ui.scroll_offset(app.list_scroll_id()) }
 	app.open_issue(number)
-	ui2.scroll_to_offset(app.detail_scroll_id(), 0)
+	ui.scroll_to_offset(app.detail_scroll_id(), 0)
 	start_detail_fetch(false)
 }
 
@@ -129,7 +129,7 @@ fn close_issue_in_gui() {
 	mut app := unsafe { app_state }
 	if app.active_issue == 0 { return }
 	app.close_issue()
-	ui2.scroll_to_offset(app.list_scroll_id(), app.list_scroll)
+	ui.scroll_to_offset(app.list_scroll_id(), app.list_scroll)
 }
 
 fn start_chatgpt_review(target string) {
@@ -146,7 +146,7 @@ fn start_diff_fetch() {
 	}
 }
 
-fn build() ui2.Element {
+fn build() ui.Element {
 	mut app := unsafe { app_state }
 	if !app.initialized {
 		app.initialized = true
@@ -162,7 +162,7 @@ fn build() ui2.Element {
 		select {
 			search_result := <-app.search_results {
 				if app.apply_search_result(search_result) && app.active_issue == 0 {
-					ui2.scroll_to_offset(app.list_scroll_id(), 0)
+					ui.scroll_to_offset(app.list_scroll_id(), 0)
 				}
 			}
 			result := <-app.results {
@@ -252,26 +252,26 @@ fn build() ui2.Element {
 			// Mount the complete discussion before scrolling its native viewport.
 			if !app.screenshot_comments_ready {
 				app.screenshot_comments_ready = true
-				ui2.request_refresh()
-				return render_app(app, ui2.bounds())
+				ui.request_refresh()
+				return render_app(app, ui.bounds())
 			}
-			layout := detail_layout(app, ui2.bounds())
-			ui2.scroll_to_offset(app.detail_scroll_id(), layout.comments_y)
+			layout := detail_layout(app, ui.bounds())
+			ui.scroll_to_offset(app.detail_scroll_id(), layout.comments_y)
 		}
-		os.setenv('UI2_SCREENSHOT_PATH', os.getenv('GHGUI_SCREENSHOT_PATH'), true)
-		os.setenv('UI2_EXIT_AFTER_SCREENSHOT', '1', true)
+		os.setenv('UI_SCREENSHOT_PATH', os.getenv('GHGUI_SCREENSHOT_PATH'), true)
+		os.setenv('UI_EXIT_AFTER_SCREENSHOT', '1', true)
 	}
 	// A cancelled edit may never have rendered, so also reset its native text.
-	if app.active_issue == 0 && ui2.text('search') != app.search_text() {
-		ui2.set_text('search', app.search_text())
+	if app.active_issue == 0 && ui.text('search') != app.search_text() {
+		ui.set_text('search', app.search_text())
 	}
-	return render_app(app, ui2.bounds())
+	return render_app(app, ui.bounds())
 }
 
 fn handle_key(key string) {
 	if app_state.open_pr_visible {
 		match key {
-			'cmd+g', 'ctrl+g' { ui2.focus('open_pr_number') }
+			'cmd+g', 'ctrl+g' { ui.focus('open_pr_number') }
 			'escape', 'alt+left', 'cmd+[' { handle_event('cancel_open_pr') }
 			else {}
 		}
@@ -279,20 +279,20 @@ fn handle_key(key string) {
 	}
 	match key {
 		'cmd+g', 'ctrl+g' {
-			ui2.consume_key()
+			ui.consume_key()
 			handle_event('show_open_pr')
 		}
 		'cmd+r', 'ctrl+r', 'f5' { handle_event('refresh') }
 		'cmd+shift+r', 'ctrl+shift+r' {
-			ui2.consume_key()
+			ui.consume_key()
 			handle_event('review_on_chatgpt')
 		}
 		'cmd+f', 'ctrl+f' {
-			if app_state.active_issue == 0 { ui2.focus('search') }
+			if app_state.active_issue == 0 { ui.focus('search') }
 		}
 		'escape', 'alt+left', 'cmd+[' { handle_event('back') }
 		'cmd+enter', 'ctrl+enter' {
-			if ui2.focused_id() == 'new_comment_text' { handle_event('add_comment') }
+			if ui.focused_id() == 'new_comment_text' { handle_event('add_comment') }
 		}
 		else {}
 	}
@@ -302,33 +302,33 @@ fn handle_event(event string) {
 	mut app := unsafe { app_state }
 	match event {
 		'show_open_pr' {
-			app.show_open_pr_dialog(ui2.focused_id())
-			ui2.refresh()
-			ui2.focus('open_pr_number')
+			app.show_open_pr_dialog(ui.focused_id())
+			ui.refresh()
+			ui.focus('open_pr_number')
 			return
 		}
 		'cancel_open_pr' {
 			if !app.open_pr_visible { return }
 			previous_focus := app.open_pr_previous_focus
 			app.close_open_pr_dialog()
-			ui2.refresh()
-			ui2.focus(previous_focus)
+			ui.refresh()
+			ui.focus(previous_focus)
 			return
 		}
 		'open_pr_number' {
-			app.open_pr_text = ui2.text('open_pr_number')
+			app.open_pr_text = ui.text('open_pr_number')
 			if app.open_pr_error != '' {
 				app.open_pr_error = ''
-				ui2.request_refresh()
+				ui.request_refresh()
 			}
 			return
 		}
 		'submit_open_pr' {
-			if destination := app.submit_open_pr(ui2.text('open_pr_number')) {
+			if destination := app.submit_open_pr(ui.text('open_pr_number')) {
 				open_reference_in_gui(destination.number, destination.kind)
 			} else {
-				ui2.refresh()
-				ui2.focus('open_pr_number')
+				ui.refresh()
+				ui.focus('open_pr_number')
 				return
 			}
 		}
@@ -336,7 +336,7 @@ fn handle_event(event string) {
 			kind := if event == 'mode_prs' { ItemKind.prs } else { ItemKind.issues }
 			if kind != app.kind {
 				app.change_kind(kind)
-				ui2.scroll_to_offset(app.list_scroll_id(), 0)
+				ui.scroll_to_offset(app.list_scroll_id(), 0)
 				start_fetch(false)
 			} else {
 				close_issue_in_gui()
@@ -357,13 +357,13 @@ fn handle_event(event string) {
 				return
 			} else if app.diff_visible {
 				app.close_diff()
-				ui2.scroll_to_offset(app.detail_scroll_id(), app.diff_discussion_scroll)
+				ui.scroll_to_offset(app.detail_scroll_id(), app.diff_discussion_scroll)
 			} else {
 				close_issue_in_gui()
 			}
 		}
 		'view_diff' {
-			if !app.diff_visible { app.diff_discussion_scroll = ui2.scroll_offset(app.detail_scroll_id()) }
+			if !app.diff_visible { app.diff_discussion_scroll = ui.scroll_offset(app.detail_scroll_id()) }
 			start_diff_fetch()
 		}
 		'review_on_chatgpt' {
@@ -398,7 +398,7 @@ fn handle_event(event string) {
 		'new_comment_text' {
 			// Only the Comment button depends on the draft, so typing does not
 			// redraw the whole discussion.
-			if !app.set_comment_draft(ui2.text('new_comment_text')) { return }
+			if !app.set_comment_draft(ui.text('new_comment_text')) { return }
 		}
 		'add_comment' {
 			if request := app.begin_add_comment() {
@@ -407,8 +407,8 @@ fn handle_event(event string) {
 		}
 		'jump_comments' {
 			if app.active_issue > 0 {
-				layout := detail_layout(app, ui2.bounds())
-				ui2.scroll_to_offset(app.detail_scroll_id(), layout.comments_y)
+				layout := detail_layout(app, ui.bounds())
+				ui.scroll_to_offset(app.detail_scroll_id(), layout.comments_y)
 			}
 		}
 		'open', 'closed' {
@@ -419,27 +419,27 @@ fn handle_event(event string) {
 			}
 		}
 		'search' {
-			if request := app.begin_search(ui2.text('search')) {
+			if request := app.begin_search(ui.text('search')) {
 				spawn search_in_background(request, app.search_results)
 			}
 			// Never rebuild the list inside the native text-change callback.
 			return
 		}
-		'author' { app.author = ui2.text('author') }
-		'label' { app.label = ui2.text('label') }
-		'assignee' { app.assignee = ui2.text('assignee') }
-		'milestone' { app.milestone = ui2.text('milestone') }
+		'author' { app.author = ui.text('author') }
+		'label' { app.label = ui.text('label') }
+		'assignee' { app.assignee = ui.text('assignee') }
+		'milestone' { app.milestone = ui.text('milestone') }
 		'sort' {
-			value := ui2.text('sort')
+			value := ui.text('sort')
 			if value != app.sort {
 				app.change_sort(value)
-				ui2.scroll_to_offset(app.list_scroll_id(), 0)
+				ui.scroll_to_offset(app.list_scroll_id(), 0)
 			}
 		}
 		'load_more' { start_fetch(true) }
 		'clear_filters' {
 			app.clear_filters()
-			ui2.scroll_to_offset(app.list_scroll_id(), 0)
+			ui.scroll_to_offset(app.list_scroll_id(), 0)
 		}
 		'select_all' { app.toggle_all() }
 		'comfortable' { app.compact = false }
@@ -465,5 +465,5 @@ fn handle_event(event string) {
 			}
 		}
 	}
-	ui2.refresh()
+	ui.refresh()
 }

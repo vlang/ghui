@@ -2,7 +2,7 @@ module main
 
 import os
 import time
-import ui2
+import ui
 
 const added_comment_response = r'{"id":4242,"node_id":"IC_new","body":"Thanks, **fixed**.","created_at":"2026-10-04T10:00:00Z","user":{"login":"alice"}}'
 
@@ -31,8 +31,8 @@ fn added_comment() IssueComment {
 	return decode_added_comment(added_comment_response) or { panic(err) }
 }
 
-fn comment_form_of(app &App) ui2.Element {
-	layout := detail_layout(app, ui2.rect(0, 0, 800, 860))
+fn comment_form_of(app &App) ui.Element {
+	layout := detail_layout(app, ui.rect(0, 0, 800, 860))
 	return layout.content.children.filter(it.id == 'new_comment')[0]
 }
 
@@ -166,7 +166,7 @@ fn test_posted_comment_stays_last_until_a_later_read_returns_the_whole_discussio
 fn test_comment_form_draft_posting_and_failure_states() {
 	mut app := comment_example_app(.prs)
 	for width in [800.0, 1440.0] {
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 	}
 	mut form := comment_form_of(&app)
 	assert form.key == 'new_comment_42'
@@ -187,8 +187,8 @@ fn test_comment_form_draft_posting_and_failure_states() {
 	form = comment_form_of(&app)
 	assert form.children.any(it.id == 'new_comment_error') && form.frame.height > height
 	assert form.children.filter(it.id == 'add_comment')[0].enabled
-	ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, 800, 860))) or { panic(err) }
-	layout := detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	ui.validate_element_tree(render_app(&app, ui.rect(0, 0, 800, 860))) or { panic(err) }
+	layout := detail_layout(&app, ui.rect(0, 0, 800, 860))
 	assert layout.content.frame.height >= form.frame.y + form.frame.height
 }
 

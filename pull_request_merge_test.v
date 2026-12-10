@@ -3,7 +3,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 
 fn merge_example_app() App {
 	issue := Issue{
@@ -159,23 +159,23 @@ fn test_pr_detail_queries_and_decoder_supply_the_head_commit_for_merging() {
 fn test_squash_merge_button_loading_failure_and_merged_states() {
 	mut app := merge_example_app()
 	for width in [800.0, 1440.0] {
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 	}
-	mut layout := detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	mut layout := detail_layout(&app, ui.rect(0, 0, 800, 860))
 	assert layout.content.children.filter(it.id == 'squash_merge')[0].enabled
 	request := app.begin_squash_merge() or { panic('Merge did not start.') }
-	layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 	button := layout.content.children.filter(it.id == 'squash_merge')[0]
 	assert button.text == 'Merging…' && !button.enabled
 	app.apply_merge_result(MergeResult{ request: request, error: 'Permission denied' })
-	layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 	assert layout.content.children.any(it.id == 'merge_error')
-	ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, 800, 860))) or { panic(err) }
+	ui.validate_element_tree(render_app(&app, ui.rect(0, 0, 800, 860))) or { panic(err) }
 	app.detail = IssueDetail{ ...app.detail, issue: Issue{ ...app.detail.issue, is_draft: true } }
-	layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 	assert !layout.content.children.filter(it.id == 'squash_merge')[0].enabled
 	app.detail = IssueDetail{ ...app.detail, issue: Issue{ ...app.detail.issue, state: 'MERGED' } }
-	layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 	assert !layout.content.children.any(it.id == 'squash_merge')
 }
 
@@ -188,17 +188,17 @@ fn test_conflicts_disable_squash_merge_and_refresh_restores_it() {
 	assert app.detail_cache[42].detail.issue.has_merge_conflicts()
 	assert app.begin_squash_merge() == none
 	for width in [800.0, 1440.0] {
-		layout := detail_layout(&app, ui2.rect(0, 0, width, 860))
+		layout := detail_layout(&app, ui.rect(0, 0, width, 860))
 		notice := layout.content.children.filter(it.id == 'pr_conflicts')[0]
 		button := layout.content.children.filter(it.id == 'squash_merge')[0]
 		assert !button.enabled && button.tooltip.contains('Resolve merge conflicts')
 		assert button.frame.y >= notice.frame.y + notice.frame.height
-		ui2.validate_element_tree(layout.content) or { panic(err) }
+		ui.validate_element_tree(layout.content) or { panic(err) }
 	}
 	refreshed := app.begin_detail_fetch(false)
 	app.apply_detail_result(DetailResult{ request: refreshed, part: .body, detail: IssueDetail{ issue: Issue{ ...pr, mergeable: 'MERGEABLE' } } })
 	assert app.can_squash_merge() && !app.issues[0].has_merge_conflicts()
-	layout := detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout := detail_layout(&app, ui.rect(0, 0, 800, 860))
 	assert !layout.content.children.any(it.id == 'pr_conflicts')
 }
 

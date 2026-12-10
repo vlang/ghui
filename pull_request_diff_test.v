@@ -2,7 +2,7 @@ module main
 
 import os
 import time
-import ui2
+import ui
 
 const sample_pr_diff = 'diff --git a/example.v b/example.v\nindex abc..def 100644\n--- a/example.v\n+++ b/example.v\n@@ -1,3 +1,3 @@\n context\n-old value\n+Привет **literal** #42\n+++added prefix\n\\ No newline at end of file\ndiff --git a/old name.txt b/new name.txt\nsimilarity index 100%\nrename from old name.txt\nrename to new name.txt\ndiff --git a/image.png b/image.png\nindex abc..def 100644\nBinary files a/image.png and b/image.png differ\n'
 
@@ -77,12 +77,12 @@ fn test_failed_diff_refresh_retains_previous_changes_and_can_retry() {
 	assert app.diff_loaded && app.pr_diff.text == sample_pr_diff
 	assert app.diff_error == 'Network unavailable'
 	for width in [800.0, 1440.0] {
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 	}
 	empty := app.begin_diff_fetch() or { panic('Retry did not start.') }
 	app.apply_diff_result(DiffResult{ request: empty, diff: decode_pull_request_diff('') or { panic(err) } })
 	assert app.pr_diff.text == '' && app.diff_error == ''
-	assert render_app(&app, ui2.rect(0, 0, 800, 860)).children.any(it.id == 'diff_empty')
+	assert render_app(&app, ui.rect(0, 0, 800, 860)).children.any(it.id == 'diff_empty')
 }
 
 fn test_diff_is_available_for_all_pr_states_and_renders_selectable_literal_code() {
@@ -90,19 +90,19 @@ fn test_diff_is_available_for_all_pr_states_and_renders_selectable_literal_code(
 		for draft in [false, true] {
 			mut app := diff_example_app()
 			app.detail = IssueDetail{ issue: Issue{ ...app.detail.issue, state: state, is_draft: draft } }
-			layout := detail_layout(&app, ui2.rect(0, 0, 800, 860))
+			layout := detail_layout(&app, ui.rect(0, 0, 800, 860))
 			assert layout.content.children.any(it.id == 'view_diff')
 			request := app.begin_diff_fetch() or { panic('Diff did not start.') }
 			for width in [800.0, 1440.0] {
-				ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+				ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 			}
 			app.apply_diff_result(DiffResult{
 				request: request
 				diff:    decode_pull_request_diff(sample_pr_diff) or { panic(err) }
 			})
 			for width in [800.0, 1440.0] {
-				screen := render_app(&app, ui2.rect(0, 0, width, 860))
-				ui2.validate_element_tree(screen) or { panic(err) }
+				screen := render_app(&app, ui.rect(0, 0, width, 860))
+				ui.validate_element_tree(screen) or { panic(err) }
 				area := screen.children.filter(it.id == 'pr_diff_42')[0]
 				assert area.readonly && area.enabled && !area.disable_scroll
 				assert area.text == sample_pr_diff
@@ -112,7 +112,7 @@ fn test_diff_is_available_for_all_pr_states_and_renders_selectable_literal_code(
 	}
 	mut issue := App{}
 	issue.open_issue(42)
-	assert !detail_layout(&issue, ui2.rect(0, 0, 800, 860)).content.children.any(it.id == 'view_diff')
+	assert !detail_layout(&issue, ui.rect(0, 0, 800, 860)).content.children.any(it.id == 'view_diff')
 	assert issue.begin_diff_fetch() == none
 }
 

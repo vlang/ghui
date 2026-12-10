@@ -2,7 +2,7 @@ module main
 
 import json2
 import math
-import ui2
+import ui
 
 // Keep nested PR review queries bounded and tooltips readable.
 const reaction_group_fields = 'reactionGroups { content viewerHasReacted reactors(first: 10) { totalCount nodes { ... on User { login } ... on Bot { login } ... on Organization { login } ... on Mannequin { login } } } }'
@@ -88,8 +88,8 @@ fn (group ReactionGroup) description() string {
 	return description
 }
 
-fn reaction_row(id string, groups []ReactionGroup, width f64, y f64) ui2.Element {
-	mut children := []ui2.Element{}
+fn reaction_row(id string, groups []ReactionGroup, width f64, y f64) ui.Element {
+	mut children := []ui.Element{}
 	mut x := 0.0
 	mut row_y := 0.0
 	available := math.max(1, width)
@@ -107,9 +107,9 @@ fn reaction_row(id string, groups []ReactionGroup, width f64, y f64) ui2.Element
 		pill_id := '${id}_${content.to_lower()}'
 		tooltip := group.description()
 		style := bordered_box(if group.viewer_has_reacted { u32(0xddf4ff) } else { subtle }, 13)
-		children << ui2.Element{
-			...ui2.view(pill_id, ui2.rect(x, row_y, pill_width, 26),
-				ui2.BoxStyle{
+		children << ui.Element{
+			...ui.view(pill_id, ui.rect(x, row_y, pill_width, 26),
+				ui.BoxStyle{
 					...style
 					border_color: if group.viewer_has_reacted {
 						blue
@@ -117,8 +117,8 @@ fn reaction_row(id string, groups []ReactionGroup, width f64, y f64) ui2.Element
 						border
 					}
 				}, [
-					ui2.with_tooltip(ui2.label('${pill_id}_text', '${group.emoji()} ${count}', ui2.rect(4, 1, pill_width - 8, 24),
-						ui2.TextStyle{
+					ui.with_tooltip(ui.label('${pill_id}_text', '${group.emoji()} ${count}', ui.rect(4, 1, pill_width - 8, 24),
+						ui.TextStyle{
 							size:  12
 							color: if group.viewer_has_reacted {
 								blue
@@ -133,6 +133,6 @@ fn reaction_row(id string, groups []ReactionGroup, width f64, y f64) ui2.Element
 		}
 		x += pill_width + 6
 	}
-	return ui2.view(id, ui2.rect(12, y, available, if children.len > 0 { row_y + 26 } else { 0 }),
+	return ui.view(id, ui.rect(12, y, available, if children.len > 0 { row_y + 26 } else { 0 }),
 		box(0xffffff, 0), children)
 }

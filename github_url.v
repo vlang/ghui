@@ -1,7 +1,7 @@
 module main
 
 import net.urllib
-import ui2
+import ui
 import os
 
 struct GithubDestination {
@@ -117,7 +117,7 @@ fn open_github_destination(destination GithubDestination) {
 			open_reference_in_gui(destination.number, destination.kind)
 		}
 	} else {
-		ui2.scroll_to_offset(app.list_scroll_id(), 0)
+		ui.scroll_to_offset(app.list_scroll_id(), 0)
 	}
 	app.pending_url_diff = destination.diff
 	wake_ui()

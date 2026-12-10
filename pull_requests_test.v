@@ -2,7 +2,7 @@ module main
 
 import os
 import time
-import ui2
+import ui
 
 const pr_response = r'{"data":{"repository":{"open":{"totalCount":4},"closed":{"totalCount":120},"issues":{"pageInfo":{"hasNextPage":true,"endCursor":"pr-next"},"nodes":[{"__typename":"PullRequest","number":42,"title":"Add PR support","state":"OPEN","isDraft":true,"createdAt":"2026-10-02T00:00:00Z","updatedAt":"2026-10-03T00:00:00Z","baseRefName":"main","headRefName":"feature/prs","additions":80,"deletions":12,"changedFiles":3,"author":{"login":"alice"},"comments":{"totalCount":1}}]}}}}'
 
@@ -99,13 +99,13 @@ fn test_switching_modes_cancels_previous_requests_and_restores_separate_lists() 
 fn test_pr_lists_and_native_details_have_valid_element_trees() {
 	mut app := App{ kind: .prs, issues: (decode_page(pr_response) or { panic(err) }).issues }
 	for width in [800.0, 1440.0] {
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 	}
 	app.open_issue(42)
 	request := app.begin_detail_fetch(false)
 	app.apply_detail_result(DetailResult{ request: request, detail: decode_detail(pr_detail_response) or { panic(err) } })
 	for width in [800.0, 1440.0] {
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 	}
 }
 
@@ -113,7 +113,7 @@ fn test_merged_pr_summary_shows_merger_branch_and_time_only_for_merged_prs() {
 	detail := decode_detail(pr_detail_response) or { panic(err) }
 	mut app := App{ kind: .prs, active_issue: 42, detail: detail, detail_loaded: true, detail_comments_loaded: true }
 	for width in [800.0, 1440.0] {
-		layout := detail_layout(&app, ui2.rect(0, 0, width, 860))
+		layout := detail_layout(&app, ui.rect(0, 0, width, 860))
 		summary := layout.content.children.filter(it.id == 'pr_merge_summary')[0]
 		label := summary.children[0]
 		assert label.text.starts_with('carol merged this pull request into main ')
@@ -123,23 +123,23 @@ fn test_merged_pr_summary_shows_merger_branch_and_time_only_for_merged_prs() {
 		assert state.children[0].text == 'Merged' && state.box.bg == purple
 		branches := layout.content.children.filter(it.id == 'pr_branches')[0]
 		assert branches.frame.y >= summary.frame.y + summary.frame.height
-		ui2.validate_element_tree(layout.content) or { panic(err) }
+		ui.validate_element_tree(layout.content) or { panic(err) }
 	}
 	// Old cached PRs and deleted accounts must still show a useful merged status.
 	app.detail = IssueDetail{ ...detail, issue: Issue{ ...detail.issue, merged_by: User{}, merged_at: '', base_ref: '' } }
-	fallback := detail_layout(&app, ui2.rect(0, 0, 800, 860)).content.children.filter(it.id == 'pr_merge_summary')[0]
+	fallback := detail_layout(&app, ui.rect(0, 0, 800, 860)).content.children.filter(it.id == 'pr_merge_summary')[0]
 	assert fallback.children[0].text == 'This pull request was merged'
 	// Long branch names wrap without overlapping the branch/diff controls.
 	app.detail = IssueDetail{ ...detail, issue: Issue{ ...detail.issue, base_ref: 'release-'.repeat(20) } }
-	wrapped := detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	wrapped := detail_layout(&app, ui.rect(0, 0, 800, 860))
 	summary := wrapped.content.children.filter(it.id == 'pr_merge_summary')[0]
 	assert summary.children[0].text_style.lines > 1
 	assert summary.children[0].frame.height + 20 == summary.frame.height
-	ui2.validate_element_tree(wrapped.content) or { panic(err) }
+	ui.validate_element_tree(wrapped.content) or { panic(err) }
 	for issue in [Issue{ ...detail.issue, state: 'OPEN' }, Issue{ ...detail.issue, state: 'CLOSED' },
 		Issue{ ...detail.issue, kind: .issues, state: 'CLOSED' }] {
 		app.detail = IssueDetail{ issue: issue }
-		layout := detail_layout(&app, ui2.rect(0, 0, 800, 860))
+		layout := detail_layout(&app, ui.rect(0, 0, 800, 860))
 		assert !layout.content.children.any(it.id == 'pr_merge_summary')
 	}
 }
@@ -175,7 +175,7 @@ fn test_pr_list_shows_opened_and_merged_times() {
 	app := App{ kind: .prs }
 	for width in [320.0, 1000.0] {
 		row := render_issue(&app, merged, width, 0, now)
-		ui2.validate_element_tree(row) or { panic(err) }
+		ui.validate_element_tree(row) or { panic(err) }
 		meta := row.children.filter(it.id == 'issue_42_meta')[0]
 		assert meta.text.contains('alice opened 9d ago · merged 2h ago')
 		if width == 320 { assert meta.text_style.lines >= 2 && meta.frame.height == meta.text_style.lines * 16 }
@@ -221,7 +221,7 @@ fn test_pr_list_conflict_badge_stays_visible_in_both_densities_and_narrow_rows()
 				for element in row.children.filter(it.id == 'issue_42_title' || it.id.starts_with('issue_42_label_')) {
 					assert element.frame.y + element.frame.height <= badge.frame.y
 				}
-				ui2.validate_element_tree(row) or { panic(err) }
+				ui.validate_element_tree(row) or { panic(err) }
 			}
 		}
 		for issue in [Issue{ ...pr, mergeable: 'MERGEABLE' }, Issue{ ...pr, mergeable: 'UNKNOWN' },

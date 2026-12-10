@@ -3,7 +3,7 @@ module main
 import db.sqlite
 import os
 import time
-import ui2
+import ui
 
 struct ReviewTestEnvironment {
 	root     string
@@ -158,9 +158,9 @@ fn test_review_marker_and_chat_survive_restarts_and_history_removal() {
 	assert resolve_chatgpt_review(third, []string{}).conversation_url == resolved.conversation_url
 	other := restarted.begin_chatgpt_review(restarted.issues[1].github_url(restarted.repo)) or { panic('Other PR could not be reviewed.') }
 	assert other.conversation_url == ''
-	ui2.validate_element_tree(render_app(&restarted, ui2.rect(0, 0, 800, 860))) or { panic(err) }
+	ui.validate_element_tree(render_app(&restarted, ui.rect(0, 0, 800, 860))) or { panic(err) }
 	restarted.open_issue(42)
-	ui2.validate_element_tree(render_app(&restarted, ui2.rect(0, 0, 800, 860))) or { panic(err) }
+	ui.validate_element_tree(render_app(&restarted, ui.rect(0, 0, 800, 860))) or { panic(err) }
 }
 
 fn test_review_shortcut_targets_the_open_selected_or_last_reviewed_pr() {

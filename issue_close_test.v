@@ -2,7 +2,7 @@ module main
 
 import os
 import time
-import ui2
+import ui
 
 const closed_issue_response = r'{"number":42,"state":"closed","state_reason":"completed","updated_at":"2026-10-04T10:00:00Z"}'
 
@@ -157,30 +157,30 @@ fn test_close_failure_allows_retry_and_navigation_preserves_the_outcome() {
 fn test_close_issue_button_loading_failure_and_closed_states() {
 	mut app := close_example_app()
 	for width in [800.0, 1440.0] {
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 	}
-	mut layout := detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	mut layout := detail_layout(&app, ui.rect(0, 0, 800, 860))
 	button := layout.content.children.filter(it.id == 'close_issue')[0]
 	assert button.enabled && button.text == 'Close issue'
 	assert button.accessibility_label == 'Close issue #42'
 	request := app.begin_close_issue() or { panic('Closing did not start.') }
-	layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 	closing := layout.content.children.filter(it.id == 'close_issue')[0]
 	assert closing.text == 'Closing…' && !closing.enabled
-	assert !render_detail(&app, ui2.rect(0, 0, 800, 860)).children.filter(it.id == 'refresh')[0].enabled
+	assert !render_detail(&app, ui.rect(0, 0, 800, 860)).children.filter(it.id == 'refresh')[0].enabled
 	app.apply_close_issue_result(CloseIssueResult{ request: request, error: 'Permission denied' })
-	layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 	assert layout.content.children.any(it.id == 'close_issue_error')
 	assert layout.content.children.filter(it.id == 'close_issue')[0].enabled
-	ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, 800, 860))) or { panic(err) }
+	ui.validate_element_tree(render_app(&app, ui.rect(0, 0, 800, 860))) or { panic(err) }
 	retry := app.begin_close_issue() or { panic('Retry did not start.') }
 	closed := decode_closed_issue(closed_issue_response, retry.issue) or { panic(err) }
 	app.apply_close_issue_result(CloseIssueResult{ request: retry, issue: closed })
-	layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 	assert !layout.content.children.any(it.id in ['close_issue', 'close_issue_error'])
 	app.detail = IssueDetail{ issue: Issue{ ...request.issue, kind: .prs } }
 	app.kind = .prs
-	layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 	assert !layout.content.children.any(it.id == 'close_issue')
 }
 

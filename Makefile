@@ -1,16 +1,17 @@
 V ?= v
-UI2_SOURCE ?= $(HOME)/.vmodules/ui2
+# UI2_SOURCE is accepted as the variable's former name.
+UI_SOURCE ?= $(if $(UI2_SOURCE),$(UI2_SOURCE),$(HOME)/.vmodules/ui)
 APP_REPO ?= vlang/v
 APP_INSTALL_DIR ?= $(HOME)/Applications
 GHUI_MODULE_PATH := $(CURDIR)/.build/vmodules|@vlib|@vmodules
 GHUI_MODULE_SEPARATOR := $(if $(filter Windows_NT,$(OS)),;,:)
 GHUI_VMODULES := $(CURDIR)/.build/vmodules$(GHUI_MODULE_SEPARATOR)$(if $(VMODULES),$(VMODULES),$(HOME)/.vmodules)
 
-.PHONY: all prod app install install-links uninstall-links test test-native fmt clean custom prepare-ui2
-all: prepare-ui2
+.PHONY: all prod app install install-links uninstall-links test test-native fmt clean custom prepare-ui
+all: prepare-ui
 	$(V) -path '$(GHUI_MODULE_PATH)' -o ghgui .
 
-prod: prepare-ui2
+prod: prepare-ui
 	$(V) -path '$(GHUI_MODULE_PATH)' -prod -o ghui .
 
 .build/AppIcon.icns: packaging/macos/AppIcon.png scripts/build-app-icon.sh
@@ -52,17 +53,17 @@ install-links: install
 uninstall-links:
 	'$(APP_INSTALL_DIR)/Github Links.app/Contents/MacOS/Github Links' --uninstall
 
-custom: prepare-ui2
-	$(V) -path '$(GHUI_MODULE_PATH)' -d ui2_custom_rendering -o ghgui .
+custom: prepare-ui
+	$(V) -path '$(GHUI_MODULE_PATH)' -d ui_custom_rendering -o ghgui .
 
-test: prepare-ui2
+test: prepare-ui
 	VMODULES='$(GHUI_VMODULES)' $(V) test $(wildcard *_test.v)
 
-test-native: prepare-ui2
+test-native: prepare-ui
 	$(V) -path '$(GHUI_MODULE_PATH)' run scripts/markdown-native-check.v
 
-prepare-ui2:
-	sh scripts/prepare-ui2.sh '$(UI2_SOURCE)' '$(CURDIR)/.build/vmodules/ui2'
+prepare-ui:
+	sh scripts/prepare-ui.sh '$(UI_SOURCE)' '$(CURDIR)/.build/vmodules/ui'
 
 fmt:
 	$(V) fmt -w $(wildcard *.v scripts/*.v)

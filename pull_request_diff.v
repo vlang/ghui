@@ -1,7 +1,7 @@
 module main
 
 import math
-import ui2
+import ui
 
 struct DiffRequest {
 	generation int
@@ -12,7 +12,7 @@ struct DiffRequest {
 
 struct PullRequestDiff {
 	text          string
-	runs          []ui2.TextRun
+	runs          []ui.TextRun
 	changed_files int
 	additions     int
 	deletions     int
@@ -31,15 +31,15 @@ fn pull_request_diff_args(request DiffRequest) ![]string {
 		'never']
 }
 
-fn diff_text_style() ui2.TextStyle {
-	return ui2.TextStyle{ size: 12, font_family: 'Courier New', color: ink, valign: .top }
+fn diff_text_style() ui.TextStyle {
+	return ui.TextStyle{ size: 12, font_family: 'Courier New', color: ink, valign: .top }
 }
 
 fn decode_pull_request_diff(source string) !PullRequestDiff {
 	if source.trim_space() != '' && !source.starts_with('diff --git ') {
 		return error('GitHub did not return a unified diff.')
 	}
-	mut runs := []ui2.TextRun{}
+	mut runs := []ui.TextRun{}
 	mut changed_files := 0
 	mut additions := 0
 	mut deletions := 0
@@ -50,21 +50,21 @@ fn decode_pull_request_diff(source string) !PullRequestDiff {
 		if line.starts_with('diff --git ') {
 			changed_files++
 			in_hunk = false
-			style = ui2.TextStyle{ ...style, bold: true, background_color: subtle }
+			style = ui.TextStyle{ ...style, bold: true, background_color: subtle }
 		} else if line.starts_with('@@ ') {
 			in_hunk = true
-			style = ui2.TextStyle{ ...style, color: blue, background_color: 0xddf4ff }
+			style = ui.TextStyle{ ...style, color: blue, background_color: 0xddf4ff }
 		} else if in_hunk && line.starts_with('+') {
 			additions++
-			style = ui2.TextStyle{ ...style, color: green, background_color: 0xe6ffec }
+			style = ui.TextStyle{ ...style, color: green, background_color: 0xe6ffec }
 		} else if in_hunk && line.starts_with('-') {
 			deletions++
-			style = ui2.TextStyle{ ...style, color: red, background_color: 0xffebe9 }
+			style = ui.TextStyle{ ...style, color: red, background_color: 0xffebe9 }
 		} else if !in_hunk || line.starts_with('\\') {
-			style = ui2.TextStyle{ ...style, color: muted }
+			style = ui.TextStyle{ ...style, color: muted }
 		}
 		text := line + if i < lines.len - 1 { '\n' } else { '' }
-		if text != '' { runs << ui2.TextRun{ text: text, style: style } }
+		if text != '' { runs << ui.TextRun{ text: text, style: style } }
 	}
 	return PullRequestDiff{
 		text:          source
@@ -132,24 +132,24 @@ fn (mut app App) apply_diff_result(result DiffResult) {
 	app.diff_loaded = true
 }
 
-fn render_pr_diff(app &App, bounds ui2.Rect) ui2.Element {
+fn render_pr_diff(app &App, bounds ui.Rect) ui.Element {
 	margin := 18.0
 	width := math.max(1, bounds.width - margin * 2)
 	mut children := [render_mode_switch(app, margin)]
-	refresh := ui2.button('refresh', if app.diff_loading {
+	refresh := ui.button('refresh', if app.diff_loading {
 		'↻  Loading…'
 	} else {
 		'↻  Refresh'
 	},
-		ui2.rect(margin + 156, 12, 132, 30), bordered_box(subtle, 6), text_style(13, ink, false))
-	children << ui2.Element{ ...refresh, enabled: !app.diff_loading, tooltip: 'Refresh the pull request diff (⌘R / Ctrl+R / F5)' }
-	children << ui2.with_tooltip(ui2.button('back', '←  Back to PR', ui2.rect(margin + 300, 12, 128, 30),
+		ui.rect(margin + 156, 12, 132, 30), bordered_box(subtle, 6), text_style(13, ink, false))
+	children << ui.Element{ ...refresh, enabled: !app.diff_loading, tooltip: 'Refresh the pull request diff (⌘R / Ctrl+R / F5)' }
+	children << ui.with_tooltip(ui.button('back', '←  Back to PR', ui.rect(margin + 300, 12, 128, 30),
 		bordered_box(subtle, 6), text_style(12, ink, false)), 'Return to the pull request discussion (Esc)')
 	if bounds.width > 900 {
-		children << ui2.label('repository', app.repo.str(), ui2.rect(margin + 446, 12, math.max(1, width - 446), 30),
+		children << ui.label('repository', app.repo.str(), ui.rect(margin + 446, 12, math.max(1, width - 446), 30),
 			text_style(16, ink, true))
 	}
-	children << ui2.label('diff_title', 'Diff · PR #${app.active_issue}', ui2.rect(margin, 58, width, 28),
+	children << ui.label('diff_title', 'Diff · PR #${app.active_issue}', ui.rect(margin, 58, width, 28),
 		text_style(20, ink, true))
 	summary := if app.diff_loaded {
 		'${app.pr_diff.changed_files} files changed · +${app.pr_diff.additions} −${app.pr_diff.deletions}'
@@ -158,21 +158,21 @@ fn render_pr_diff(app &App, bounds ui2.Rect) ui2.Element {
 	} else {
 		'Use Refresh to try again.'
 	}
-	children << ui2.label('diff_summary', summary, ui2.rect(margin, 94, width, 24), text_style(12, muted, false))
+	children << ui.label('diff_summary', summary, ui.rect(margin, 94, width, 24), text_style(12, muted, false))
 	mut top := 130.0
 	if app.diff_error != '' {
 		notice := error_notice('diff_error', 'Diff could not be loaded: ${app.diff_error}', width, top)
-		children << ui2.Element{ ...notice, frame: ui2.rect(margin, top, width, notice.frame.height) }
+		children << ui.Element{ ...notice, frame: ui.rect(margin, top, width, notice.frame.height) }
 		top += notice.frame.height + 14
 	}
 	if app.diff_loaded && app.pr_diff.text.trim_space() != '' {
-		area := ui2.rich_text_area('pr_diff_${app.active_issue}', app.pr_diff.text, app.pr_diff.runs,
-			ui2.rect(margin, top, width, math.max(1, bounds.height - top - 18)),
+		area := ui.rich_text_area('pr_diff_${app.active_issue}', app.pr_diff.text, app.pr_diff.runs,
+			ui.rect(margin, top, width, math.max(1, bounds.height - top - 18)),
 			bordered_box(0xffffff, 6), diff_text_style())
-		children << ui2.Element{ ...area, readonly: true, accessibility_label: 'Pull request diff' }
+		children << ui.Element{ ...area, readonly: true, accessibility_label: 'Pull request diff' }
 	} else if app.diff_loaded {
-		children << ui2.label('diff_empty', 'No changes in this pull request.', ui2.rect(margin, top, width, 30),
+		children << ui.label('diff_empty', 'No changes in this pull request.', ui.rect(margin, top, width, 30),
 			text_style(13, muted, false))
 	}
-	return ui2.screen(0xffffff, children)
+	return ui.screen(0xffffff, children)
 }

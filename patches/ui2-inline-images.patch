@@ -1,5 +1,5 @@
---- a/ui/ui.v
-+++ b/ui/ui.v
+--- a/core/ui.v
++++ b/core/ui.v
 @@ -290,8 +290,11 @@
  
  pub struct TextRun {

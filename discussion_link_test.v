@@ -2,7 +2,7 @@ module main
 
 import encoding.base64
 import os
-import ui2
+import ui
 
 fn reference_example_app() App {
 	return App{
@@ -58,10 +58,10 @@ fn test_reference_resolution_distinguishes_issues_from_prs_and_surfaces_errors()
 	app.apply_reference_result(ReferenceResult{ request: request, error: 'Access denied' })
 	assert !app.reference_loading && app.reference_error.contains('Access denied')
 	assert app.active_issue == 1
-	ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, 800, 860))) or { panic(err) }
+	ui.validate_element_tree(render_app(&app, ui.rect(0, 0, 800, 860))) or { panic(err) }
 	second := app.begin_reference(29407)
 	assert app.reference_error == ''
-	ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, 800, 860))) or { panic(err) }
+	ui.validate_element_tree(render_app(&app, ui.rect(0, 0, 800, 860))) or { panic(err) }
 	issue := app.apply_reference_result(ReferenceResult{ request: second, kind: .prs }) or { panic('Reference was ignored.') }
 	assert issue.number == 29407 && issue.kind == .prs && !app.reference_loading
 }

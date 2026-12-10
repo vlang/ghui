@@ -2,7 +2,7 @@ module main
 
 import os
 import time
-import ui2
+import ui
 
 fn ready_example_app() App {
 	issue := Issue{
@@ -129,34 +129,34 @@ fn test_mark_ready_errors_retry_navigation_and_repository_switch() {
 fn test_ready_button_progress_errors_and_visibility() {
 	mut app := ready_example_app()
 	for width in [800.0, 1440.0] {
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 	}
-	mut layout := detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	mut layout := detail_layout(&app, ui.rect(0, 0, 800, 860))
 	button := layout.content.children.filter(it.id == 'mark_ready')[0]
 	assert button.enabled && button.text == 'Ready for review'
 	assert button.accessibility_label == 'Mark pull request #42 ready for review'
 	request := app.begin_mark_ready() or { panic('Marking ready did not start.') }
-	layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 	progress := layout.content.children.filter(it.id == 'mark_ready')[0]
 	assert !progress.enabled && progress.text == 'Marking ready…'
-	assert !render_detail(&app, ui2.rect(0, 0, 800, 860)).children.filter(it.id == 'refresh')[0].enabled
+	assert !render_detail(&app, ui.rect(0, 0, 800, 860)).children.filter(it.id == 'refresh')[0].enabled
 	app.apply_ready_result(ReadyResult{ request: request, error: 'Permission denied' })
-	layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 	assert layout.content.children.any(it.id == 'ready_error')
 	assert layout.content.children.filter(it.id == 'mark_ready')[0].enabled
-	ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, 800, 860))) or { panic(err) }
+	ui.validate_element_tree(render_app(&app, ui.rect(0, 0, 800, 860))) or { panic(err) }
 	retry := app.begin_mark_ready() or { panic('Retry did not start.') }
 	app.apply_ready_result(ReadyResult{ request: retry, issue: Issue{ ...retry.issue, is_draft: false } })
-	layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+	layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 	assert !layout.content.children.any(it.id in ['mark_ready', 'ready_error'])
 	assert layout.content.children.filter(it.id == 'squash_merge')[0].enabled
 	for state in ['CLOSED', 'MERGED'] {
 		app.detail = IssueDetail{ issue: Issue{ ...request.issue, state: state } }
-		assert !detail_layout(&app, ui2.rect(0, 0, 800, 860)).content.children.any(it.id == 'mark_ready')
+		assert !detail_layout(&app, ui.rect(0, 0, 800, 860)).content.children.any(it.id == 'mark_ready')
 	}
 	app.kind = .issues
 	app.detail = IssueDetail{ issue: Issue{ ...request.issue, kind: .issues } }
-	assert !detail_layout(&app, ui2.rect(0, 0, 800, 860)).content.children.any(it.id == 'mark_ready')
+	assert !detail_layout(&app, ui.rect(0, 0, 800, 860)).content.children.any(it.id == 'mark_ready')
 }
 
 fn test_ready_worker_uses_gh_and_persists_success_without_reverting_to_stale_drafts() {

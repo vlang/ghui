@@ -1,7 +1,7 @@
 module main
 
 import os
-import ui2
+import ui
 
 const sample_detail_response = '{"data":{"repository":{"issue":{"number":29233,"title":"Compiler regression","body":"## Summary\n\nA regression.\n\n```v\nmut value := 1\n```","state":"OPEN","stateReason":null,"createdAt":"2026-10-01T12:40:22Z","author":{"login":"alice"},"labels":{"nodes":[]},"assignees":{"nodes":[]},"milestone":null,"comments":{"totalCount":3,"pageInfo":{"hasNextPage":true,"endCursor":"next-comments"},"nodes":[{"id":"comment-one","body":"First response","createdAt":"2026-10-01T13:00:00Z","author":{"login":"bob"}},{"id":"comment-two","body":"> A quote\n\nSecond response","createdAt":"2026-10-01T14:00:00Z","author":null}]}}}}}'
 
@@ -203,17 +203,17 @@ fn test_detail_ui_loading_success_and_failure_have_valid_identity() {
 	app.open_issue(29233)
 	request := app.begin_detail_fetch(false)
 	for width in [800.0, 1440.0] {
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 	}
 	app.apply_detail_result(DetailResult{ request: request, detail: decode_detail(sample_detail_response) or { panic(err) } })
 	for width in [800.0, 1440.0] {
-		layout := detail_layout(&app, ui2.rect(0, 0, width, 860))
+		layout := detail_layout(&app, ui.rect(0, 0, width, 860))
 		assert layout.comments_y > 0
 		assert layout.content.frame.height > layout.comments_y
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 	}
 	app.detail_error = 'Network unavailable'
-	ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, 1440, 860))) or { panic(err) }
+	ui.validate_element_tree(render_app(&app, ui.rect(0, 0, 1440, 860))) or { panic(err) }
 }
 
 fn test_live_issue_description_and_comments_when_requested() {

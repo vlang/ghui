@@ -1,7 +1,7 @@
 module main
 
 import time
-import ui2
+import ui
 
 fn search_example_app() App {
 	return App{
@@ -24,7 +24,7 @@ fn test_search_keeps_pending_text_separate_from_the_visible_rows() {
 		first := app.begin_search('Compiler') or { panic('Search did not start.') }
 		assert app.search_text() == 'Compiler' && app.search == ''
 		assert app.visible_issues().len == 2
-		field := render_app(&app, ui2.rect(0, 0, 800, 860)).children.filter(it.id == 'search')[0]
+		field := render_app(&app, ui.rect(0, 0, 800, 860)).children.filter(it.id == 'search')[0]
 		assert field.text == 'Compiler' && field.emit_change
 		assert app.begin_search('Compiler') == none
 		latest := app.begin_search('#2') or { panic('Search did not restart.') }

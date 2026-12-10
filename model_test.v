@@ -1,6 +1,6 @@
 module main
 
-import ui2
+import ui
 
 fn example_app() App {
 	return App{
@@ -227,13 +227,13 @@ fn test_select_all_only_toggles_visible_rows() {
 fn test_all_ui_states_have_valid_identity() {
 	mut app := example_app()
 	for width in [800.0, 1440.0] {
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 		app.loading = true
 		app.issues = []Issue{}
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 		app.loading = false
 		app.error = 'Network unavailable'
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 		app = example_app()
 	}
 }

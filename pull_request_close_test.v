@@ -2,7 +2,7 @@ module main
 
 import os
 import time
-import ui2
+import ui
 
 const closed_pr_response = r'{"number":42,"state":"closed","merged":false,"merged_at":null,"updated_at":"2026-10-04T10:00:00Z"}'
 
@@ -173,9 +173,9 @@ fn test_close_pr_button_progress_errors_and_visibility() {
 		mut app := close_pr_example_app()
 		app.detail = IssueDetail{ ...app.detail, issue: Issue{ ...app.detail.issue, is_draft: draft } }
 		for width in [800.0, 1440.0] {
-			ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+			ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 		}
-		mut layout := detail_layout(&app, ui2.rect(0, 0, 800, 860))
+		mut layout := detail_layout(&app, ui.rect(0, 0, 800, 860))
 		button := layout.content.children.filter(it.id == 'close_pr')[0]
 		merge := layout.content.children.filter(it.id == 'squash_merge')[0]
 		assert button.enabled && button.text == 'Close PR'
@@ -183,24 +183,24 @@ fn test_close_pr_button_progress_errors_and_visibility() {
 		assert button.frame.x > merge.frame.x + merge.frame.width
 		assert button.frame.x + button.frame.width <= layout.content.frame.width
 		request := app.begin_close_pr() or { panic('Closing did not start.') }
-		layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+		layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 		closing := layout.content.children.filter(it.id == 'close_pr')[0]
 		assert closing.text == 'Closing…' && !closing.enabled
 		assert !layout.content.children.filter(it.id == 'squash_merge')[0].enabled
 		if draft { assert !layout.content.children.filter(it.id == 'mark_ready')[0].enabled }
-		assert !render_detail(&app, ui2.rect(0, 0, 800, 860)).children.filter(it.id == 'refresh')[0].enabled
+		assert !render_detail(&app, ui.rect(0, 0, 800, 860)).children.filter(it.id == 'refresh')[0].enabled
 		app.apply_close_pr_result(ClosePrResult{ request: request, error: 'Permission denied' })
-		layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+		layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 		assert layout.content.children.any(it.id == 'close_pr_error')
 		assert layout.content.children.filter(it.id == 'close_pr')[0].enabled
 		for state in ['CLOSED', 'MERGED'] {
 			app.detail = IssueDetail{ ...app.detail, issue: Issue{ ...app.detail.issue, state: state } }
-			layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+			layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 			assert !layout.content.children.any(it.id == 'close_pr')
 		}
 		app.detail = IssueDetail{ issue: Issue{ number: 42, state: 'OPEN' } }
 		app.kind = .issues
-		layout = detail_layout(&app, ui2.rect(0, 0, 800, 860))
+		layout = detail_layout(&app, ui.rect(0, 0, 800, 860))
 		assert !layout.content.children.any(it.id in ['close_pr', 'close_pr_error'])
 	}
 }

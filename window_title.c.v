@@ -1,13 +1,13 @@
 // vfmt off
 module main
 
-// ui2 sets window titles only through its native macOS and Windows backends.
+// ui sets window titles only through its native macOS and Windows backends.
 // Linux and custom-rendered builds draw through gg, which owns the window.
-$if (macos || windows) && !ui2_custom_rendering ? {
-	import ui2
+$if (macos || windows) && !ui_custom_rendering ? {
+	import ui
 
 	fn set_app_window_title(title string) {
-		ui2.set_window_title(title)
+		ui.set_window_title(title)
 	}
 } $else {
 	import gg

@@ -1,11 +1,11 @@
 # ghgui
 
-A desktop GitHub issue and pull request browser written in V with ui2. Data comes from the
+A desktop GitHub issue and pull request browser written in V with ui. Data comes from the
 authenticated GitHub CLI, including private repositories your account can read.
 
 ```sh
-# Requires V 0.5.2+, ui2, and GitHub CLI.
-v install https://github.com/vlang/ui2
+# Requires V 0.5.2+, ui, and GitHub CLI.
+v install https://github.com/vlang/ui
 gh auth login
 make
 ./ghgui vlang/v
@@ -14,17 +14,17 @@ make
 <img width="1552" height="1004" alt="image" src="https://github.com/user-attachments/assets/9f920cbf-29d8-41ad-933c-b151f184ae1a" />
 
 
-If you already have a ui2 checkout, link it into `~/.vmodules/ui2` instead of
+If you already have a ui checkout, link it into `~/.vmodules/ui` instead of
 installing another copy.
 
-`make` uses a local ui2 copy in `.build/vmodules` with small patches that add
-inline images to macOS text views. ui2 must include commit `dc416d7` or later,
+`make` uses a local ui copy in `.build/vmodules` with small patches that add
+inline images to macOS text views. ui must include commit `dc416d7` or later,
 which keeps inline styles and text selections when a text area refreshes.
-The installed ui2 module stays untouched. Set `UI2_SOURCE=/path/to/ui2` when
+The installed ui module stays untouched. Set `UI_SOURCE=/path/to/ui` when
 building to use a checkout elsewhere.
 
 After feature changes, run `make prod` to build the optimized `ghui` executable
-with `v -prod -o ghui .` and the local ui2 module. Run it with `./ghui vlang/v`.
+with `v -prod -o ghui .` and the local ui module. Run it with `./ghui vlang/v`.
 
 On macOS, `make app` builds the production executable and packages it as
 `Github.app` in the repository root. Open it in Finder or run `open Github.app`.
@@ -144,7 +144,7 @@ tables, inline images (including SVG badges), and inline HTML formatting such as
 `<sub>` and `<sup>`. Images load in the background and keep their alt text as links
 when unavailable. Text stays selectable and read-only. Other backends display
 parsed text and image alt links with the same block layout;
-inline styling requires ui2's native macOS rich-text controls.
+inline styling requires ui's native macOS rich-text controls.
 References such as `#29407` and `owner/repo#123` are clickable in descriptions
 and comments. References to the current repository open the issue or PR inside
 the app, selecting the appropriate tab automatically. References to other
@@ -176,10 +176,10 @@ Shortcuts: `⌘R` / `Ctrl+R` / `F5` refresh, `⌘F` / `Ctrl+F` focus the filter,
 make test
 make test-native       # macOS: verify Markdown styles and selections across refreshes
 GHGUI_LIVE_TESTS=1 make test  # Also verify live fetching, pagination and comments
-make custom            # Optional ui2 custom renderer on macOS / Windows
+make custom            # Optional ui custom renderer on macOS / Windows
 ```
 
-The default build uses native controls on macOS and Windows. Linux uses ui2’s
+The default build uses native controls on macOS and Windows. Linux uses ui’s
 custom renderer.
 
 The database is `~/Library/Application Support/ghgui/issues.sqlite3` on macOS,

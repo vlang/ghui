@@ -3,7 +3,7 @@ module main
 import json2
 import os
 import time
-import ui2
+import ui
 
 // Same shape as vlang/v#29490: no conversation comments, one summary, and
 // two inline comments, the second attached to a review without a summary.
@@ -28,10 +28,10 @@ fn test_pr_review_only_discussion_renders_all_comments_and_correct_counts() {
 	app.apply_detail_result(DetailResult{ request: request, part: .body, detail: decode_detail_part(review_only_response, .body) or { panic(err) } })
 	assert app.detail.issue.comments.total == 3 && app.detail.comments.len == 3
 	for width in [800.0, 1440.0] {
-		layout := detail_layout(&app, ui2.rect(0, 0, width, 860))
+		layout := detail_layout(&app, ui.rect(0, 0, width, 860))
 		assert layout.content.children.filter(it.id.starts_with('comment_')).len == 3
 		assert layout.content.children.filter(it.id == 'comments_heading')[0].text == 'Comments (3)'
-		ui2.validate_element_tree(render_app(&app, ui2.rect(0, 0, width, 860))) or { panic(err) }
+		ui.validate_element_tree(render_app(&app, ui.rect(0, 0, width, 860))) or { panic(err) }
 	}
 	app.close_issue()
 	app.open_issue(29490)

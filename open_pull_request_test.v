@@ -1,6 +1,6 @@
 module main
 
-import ui2
+import ui
 
 fn test_pr_number_accepts_numbers_and_rejects_invalid_or_overflowing_input() {
 	for text in ['42', ' 42 ', '#42', ' #42 ', '00042'] {
@@ -49,8 +49,8 @@ fn test_open_pr_dialog_is_available_on_list_detail_and_diff_and_cancel_preserves
 		app.show_open_pr_dialog('open_pr_number')
 		assert app.open_pr_text == '42' && app.open_pr_previous_focus == 'search'
 		for width in [480.0, 800.0, 1440.0] {
-			screen := render_app(&app, ui2.rect(0, 0, width, 860))
-			ui2.validate_element_tree(screen) or { panic(err) }
+			screen := render_app(&app, ui.rect(0, 0, width, 860))
+			ui.validate_element_tree(screen) or { panic(err) }
 			dialog := screen.children.last()
 			assert dialog.id == 'open_pr_dialog' && dialog.accessibility_role == 'dialog'
 			field := dialog.children[2].children.filter(it.id == 'open_pr_number')[0]
@@ -60,6 +60,6 @@ fn test_open_pr_dialog_is_available_on_list_detail_and_diff_and_cancel_preserves
 		assert !app.open_pr_visible && app.active_issue == active_issue
 		assert app.diff_visible == (view == 'diff')
 		assert app.search == 'existing filter' && app.list_scroll == 240
-		assert !render_app(&app, ui2.rect(0, 0, 800, 860)).children.any(it.id == 'open_pr_dialog')
+		assert !render_app(&app, ui.rect(0, 0, 800, 860)).children.any(it.id == 'open_pr_dialog')
 	}
 }

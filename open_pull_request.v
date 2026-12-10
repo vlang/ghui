@@ -2,7 +2,7 @@ module main
 
 import math
 import strconv
-import ui2
+import ui
 
 fn (mut app App) show_open_pr_dialog(previous_focus string) {
 	if app.open_pr_visible { return }
@@ -42,56 +42,56 @@ fn (mut app App) submit_open_pr(text string) ?GithubDestination {
 	return GithubDestination{ repo: app.repo, kind: .prs, number: number }
 }
 
-fn handle_open_pr_key(key ui2.KeyEvent) {
+fn handle_open_pr_key(key ui.KeyEvent) {
 	if !app_state.open_pr_visible { return }
 	match key.code {
 		.escape {
-			ui2.consume_key()
+			ui.consume_key()
 			handle_event('cancel_open_pr')
 		}
 		.tab {
-			ui2.consume_key()
+			ui.consume_key()
 			ids := ['open_pr_number', 'cancel_open_pr', 'submit_open_pr']
-			index := ids.index(ui2.focused_id())
+			index := ids.index(ui.focused_id())
 			start := if index >= 0 { index } else { 0 }
 			for offset in 1 .. ids.len + 1 {
 				next := (start + ids.len + offset * if key.shift { -1 } else { 1 }) % ids.len
-				ui2.focus(ids[next])
+				ui.focus(ids[next])
 				// macOS may skip buttons when Full Keyboard Access is disabled.
-				if ui2.focused_id() == ids[next] { return }
+				if ui.focused_id() == ids[next] { return }
 			}
 		}
 		else {}
 	}
 }
 
-fn render_open_pr_dialog(app &App, bounds ui2.Rect) ui2.Element {
+fn render_open_pr_dialog(app &App, bounds ui.Rect) ui.Element {
 	width := math.max(1, math.min(420, bounds.width - 24))
-	field := ui2.text_field_with_change_and_submit('open_pr_number', 'submit_open_pr',
-		'PR number, e.g. 42', app.open_pr_text, ui2.rect(20, 78, width - 40, 36),
+	field := ui.text_field_with_change_and_submit('open_pr_number', 'submit_open_pr',
+		'PR number, e.g. 42', app.open_pr_text, ui.rect(20, 78, width - 40, 36),
 		bordered_box(0xffffff, 6), text_style(15, ink, false), 0)
-	content := ui2.view('open_pr_content', ui2.rect(0, 0, width, 204),
-		ui2.BoxStyle{ transparent: true }, [
-			ui2.label('open_pr_title', 'Open pull request', ui2.rect(20, 16, width - 40, 26),
+	content := ui.view('open_pr_content', ui.rect(0, 0, width, 204),
+		ui.BoxStyle{ transparent: true }, [
+			ui.label('open_pr_title', 'Open pull request', ui.rect(20, 16, width - 40, 26),
 				text_style(18, ink, true)),
-			ui2.label('open_pr_repository', app.repo.str(), ui2.rect(20, 46, width - 40, 20),
+			ui.label('open_pr_repository', app.repo.str(), ui.rect(20, 46, width - 40, 20),
 				text_style(13, muted, false)),
-			ui2.Element{ ...field, autocorrect: false, accessibility_label: 'Pull request number' },
-			ui2.label('open_pr_error', app.open_pr_error, ui2.rect(20, 118, width - 40, 22),
+			ui.Element{ ...field, autocorrect: false, accessibility_label: 'Pull request number' },
+			ui.label('open_pr_error', app.open_pr_error, ui.rect(20, 118, width - 40, 22),
 				text_style(12, red, false)),
-			ui2.button('cancel_open_pr', 'Cancel', ui2.rect(width - 200, 154, 82, 30),
-				bordered_box(subtle, 6), ui2.TextStyle{ size: 13, color: ink, align: .center }),
-			ui2.button('submit_open_pr', 'Open PR', ui2.rect(width - 106, 154, 86, 30),
-				box(blue, 6), ui2.TextStyle{ size: 13, color: 0xffffff, bold: true, align: .center }),
+			ui.button('cancel_open_pr', 'Cancel', ui.rect(width - 200, 154, 82, 30),
+				bordered_box(subtle, 6), ui.TextStyle{ size: 13, color: ink, align: .center }),
+			ui.button('submit_open_pr', 'Open PR', ui.rect(width - 106, 154, 86, 30),
+				box(blue, 6), ui.TextStyle{ size: 13, color: 0xffffff, bold: true, align: .center }),
 		])
-	return ui2.modal_view(
+	return ui.modal_view(
 		id:                'open_pr_dialog'
 		frame:             bounds
 		open:              app.open_pr_visible
 		dismiss_action_id: 'cancel_open_pr'
 		content_width:     width
 		content_height:    204
-		overlay_box:       ui2.BoxStyle{ transparent: true }
+		overlay_box:       ui.BoxStyle{ transparent: true }
 		content_box:       bordered_box(0xffffff, 10)
 		content:           content
 	) or { content }

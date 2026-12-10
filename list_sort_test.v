@@ -1,6 +1,6 @@
 module main
 
-import ui2
+import ui
 
 fn sortable_prs() []Issue {
 	return [
@@ -73,7 +73,7 @@ fn test_sort_menu_exposes_all_orders_in_narrow_and_wide_headers() {
 			for sort in issue_sort_options {
 				app.change_sort(sort)
 				header := render_header(&app, width, if width >= 1180 { 48.0 } else { 86.0 }, []Issue{})
-				ui2.validate_element_tree(header) or { panic(err) }
+				ui.validate_element_tree(header) or { panic(err) }
 				menu := header.children.filter(it.id == 'sort')[0]
 				assert menu.text == sort
 				assert menu.menu.map(it.title) == ['Newest', 'Oldest', 'Most commented',
